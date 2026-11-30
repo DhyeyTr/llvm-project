@@ -1380,7 +1380,7 @@ static SDValue combineShiftToAVGSUB(SDValue Op,
   EVT NVT = VT;
   if (NarrowVT && IsLegalAfterTypeLegalization(*NarrowVT))
     NVT = *NarrowVT;
-  else if (!IsLegalAfterTypeLegalization(VT))
+  else if (TLO.LegalTypes() && !IsLegalAfterTypeLegalization(VT))
     return SDValue();
 
   // Don't create an AVGSUBFLOOR node with a scalar constant unless it's legal
