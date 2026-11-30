@@ -1652,6 +1652,8 @@ AArch64TargetLowering::AArch64TargetLowering(const TargetMachine &TM,
 
       setOperationAction(ISD::AVGFLOORS, VT, Custom);
       setOperationAction(ISD::AVGFLOORU, VT, Custom);
+      setOperationAction(ISD::AVGSUBFLOORU, VT, Custom);
+      setOperationAction(ISD::AVGSUBFLOORS, VT, Custom);
       setOperationAction(ISD::AVGCEILS, VT, Custom);
       setOperationAction(ISD::AVGCEILU, VT, Custom);
 
@@ -9059,6 +9061,10 @@ SDValue AArch64TargetLowering::LowerOperation(SDValue Op,
     return LowerAVG(Op, DAG, AArch64ISD::RHADDS_PRED);
   case ISD::AVGCEILU:
     return LowerAVG(Op, DAG, AArch64ISD::RHADDU_PRED);
+  case ISD::AVGSUBFLOORS:
+    return LowerAVG(Op, DAG, AArch64ISD::HSUBS_PRED);
+  case ISD::AVGSUBFLOORU:
+    return LowerAVG(Op, DAG, AArch64ISD::HSUBU_PRED);
   case ISD::BITREVERSE:
     return LowerBitreverse(Op, DAG);
   case ISD::BSWAP:
