@@ -11947,6 +11947,52 @@ SDValue TargetLowering::expandAVG(SDNode *N, SelectionDAG &DAG) const {
   SDValue RHS = N->getOperand(1);
 
   unsigned Opc = N->getOpcode();
+
+  if (Opc == ISD::AVGSUBFLOORS || Opc == ISD::AVGSUBFLOORU) {
+    bool IsSignedSub = Opc == ISD::AVGSUBFLOORS;
+
+    // If the operands are already extended, the difference fits in VT as a
+    // signed value, so sub+sra is exact (even for the unsigned variant, where
+    // the difference may be negative).
+    bool IsExtSub = (IsSignedSub && DAG.ComputeNumSignBits(LHS) >= 2 &&
+                     DAG.ComputeNumSignBits(RHS) >= 2) ||
+                    (!IsSignedSub &&
+                     DAG.computeKnownBits(LHS).countMinLeadingZeros() >= 1 &&
+                     DAG.computeKnownBits(RHS).countMinLeadingZeros() >= 1);
+    if (IsExtSub) {
+      SDValue Diff = DAG.getNode(ISD::SUB, dl, VT, LHS, RHS);
+      return DAG.getNode(ISD::SRA, dl, VT, Diff,
+                         DAG.getShiftAmountConstant(1, VT, dl));
+    }
+
+    // For scalars, see if we can efficiently extend/truncate to use sub+shift.
+    if (VT.isScalarInteger()) {
+      EVT ExtVT = VT.widenIntegerElementType(*DAG.getContext());
+      if (isTypeLegal(ExtVT) && isTruncateFree(ExtVT, VT)) {
+        unsigned ExtOp = IsSignedSub ? ISD::SIGN_EXTEND : ISD::ZERO_EXTEND;
+        LHS = DAG.getNode(ExtOp, dl, ExtVT, LHS);
+        RHS = DAG.getNode(ExtOp, dl, ExtVT, RHS);
+        SDValue Diff = DAG.getNode(ISD::SUB, dl, ExtVT, LHS, RHS);
+        // Just use SRL as we will be truncating away the extended sign bits.
+        Diff = DAG.getNode(ISD::SRL, dl, ExtVT, Diff,
+                           DAG.getShiftAmountConstant(1, ExtVT, dl));
+        return DAG.getNode(ISD::TRUNCATE, dl, VT, Diff);
+      }
+    }
+
+    // avgsubfloors(lhs, rhs) -> sub(ashr(xor(lhs,rhs),1),and(not(lhs),rhs))
+    // avgsubflooru(lhs, rhs) -> sub(lshr(xor(lhs,rhs),1),and(not(lhs),rhs))
+    // Uses lhs - rhs == (lhs ^ rhs) - 2 * (~lhs & rhs).
+    LHS = DAG.getFreeze(LHS);
+    RHS = DAG.getFreeze(RHS);
+    SDValue Xor = DAG.getNode(ISD::XOR, dl, VT, LHS, RHS);
+    SDValue Shift = DAG.getNode(IsSignedSub ? ISD::SRA : ISD::SRL, dl, VT, Xor,
+                                DAG.getShiftAmountConstant(1, VT, dl));
+    SDValue NotLHS = DAG.getNOT(dl, LHS, VT);
+    SDValue Borrow = DAG.getNode(ISD::AND, dl, VT, NotLHS, RHS);
+    return DAG.getNode(ISD::SUB, dl, VT, Shift, Borrow);
+  }
+
   bool IsFloor = Opc == ISD::AVGFLOORS || Opc == ISD::AVGFLOORU;
   bool IsSigned = Opc == ISD::AVGCEILS || Opc == ISD::AVGFLOORS;
   unsigned SumOpc = IsFloor ? ISD::ADD : ISD::SUB;

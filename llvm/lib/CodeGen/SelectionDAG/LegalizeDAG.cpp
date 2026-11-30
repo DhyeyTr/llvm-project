@@ -3246,6 +3246,8 @@ bool SelectionDAGLegalize::ExpandNode(SDNode *Node) {
   case ISD::AVGCEILU:
   case ISD::AVGFLOORS:
   case ISD::AVGFLOORU:
+  case ISD::AVGSUBFLOORS:
+  case ISD::AVGSUBFLOORU:
     if ((Tmp1 = TLI.expandAVG(Node, DAG)))
       Results.push_back(Tmp1);
     break;

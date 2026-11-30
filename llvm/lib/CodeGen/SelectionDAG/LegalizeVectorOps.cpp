@@ -1140,6 +1140,8 @@ void VectorLegalizer::Expand(SDNode *Node, SmallVectorImpl<SDValue> &Results) {
   case ISD::AVGCEILU:
   case ISD::AVGFLOORS:
   case ISD::AVGFLOORU:
+  case ISD::AVGSUBFLOORS:
+  case ISD::AVGSUBFLOORU:
     if (SDValue Expanded = TLI.expandAVG(Node, DAG)) {
       Results.push_back(Expanded);
       return;
