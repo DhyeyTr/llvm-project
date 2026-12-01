@@ -2879,6 +2879,26 @@ bool AArch64TargetLowering::targetShrinkDemandedConstant(
   return optimizeLogicalImm(Op, Size, Imm, DemandedBits, TLO, NewOpc);
 }
 
+/// Map the demanded lanes of an SVE unpack result (SUNPK*/UUNPK*) to the
+/// demanded lanes of its source operand. The result has half the lanes of the
+/// source: the LO variants read source lanes [0, N) and the HI variants read
+/// [N, 2N), where N is the number of result lanes.
+static APInt getUnpackSourceDemandedElts(const SDValue Op,
+                                         const APInt &DemandedElts) {
+  EVT SrcVT = Op.getOperand(0).getValueType();
+  // For scalable vectors DemandedElts is a single bit meaning "all lanes".
+  if (SrcVT.isScalableVector())
+    return APInt(1, 1);
+
+  unsigned NumSrcElts = SrcVT.getVectorNumElements();
+  unsigned NumResElts = NumSrcElts / 2;
+  assert(DemandedElts.getBitWidth() == NumResElts && "Unexpected lane count");
+  APInt SrcDemanded = DemandedElts.zext(NumSrcElts);
+  bool IsHi = Op.getOpcode() == AArch64ISD::SUNPKHI ||
+              Op.getOpcode() == AArch64ISD::UUNPKHI;
+  return IsHi ? SrcDemanded.shl(NumResElts) : SrcDemanded;
+}
+
 /// computeKnownBitsForTargetNode - Determine which of the bits specified in
 /// Mask are known to be either zero or one and return them Known.
 void AArch64TargetLowering::computeKnownBitsForTargetNode(
@@ -2895,6 +2915,21 @@ void AArch64TargetLowering::computeKnownBitsForTargetNode(
              "Expected DUP implicit truncation");
       Known = Known.trunc(Op.getScalarValueSizeInBits());
     }
+    break;
+  }
+  case AArch64ISD::SUNPKLO:
+  case AArch64ISD::SUNPKHI:
+  case AArch64ISD::UUNPKLO:
+  case AArch64ISD::UUNPKHI: {
+    APInt SrcDemanded = getUnpackSourceDemandedElts(Op, DemandedElts);
+    KnownBits SrcKnown =
+        DAG.computeKnownBits(Op.getOperand(0), SrcDemanded, Depth + 1);
+    unsigned BitWidth = Known.getBitWidth();
+    if (Op.getOpcode() == AArch64ISD::SUNPKLO ||
+        Op.getOpcode() == AArch64ISD::SUNPKHI)
+      Known = SrcKnown.sext(BitWidth);
+    else
+      Known = SrcKnown.zext(BitWidth);
     break;
   }
   case AArch64ISD::CSEL: {
@@ -3101,6 +3136,16 @@ unsigned AArch64TargetLowering::ComputeNumSignBitsForTargetNode(
     unsigned Tmp =
         DAG.ComputeNumSignBits(Op.getOperand(0), DemandedElts, Depth + 1);
     return std::min<uint64_t>(Tmp + Op.getConstantOperandVal(1), VTBits);
+  }
+  case AArch64ISD::SUNPKLO:
+  case AArch64ISD::SUNPKHI: {
+    // Sign-extending each element adds (VTBits - SrcBits) copies of the sign.
+    // UUNPK* is handled via computeKnownBitsForTargetNode.
+    APInt SrcDemanded = getUnpackSourceDemandedElts(Op, DemandedElts);
+    unsigned SrcBits = Op.getOperand(0).getScalarValueSizeInBits();
+    unsigned Tmp =
+        DAG.ComputeNumSignBits(Op.getOperand(0), SrcDemanded, Depth + 1);
+    return Tmp + (VTBits - SrcBits);
   }
   }
 

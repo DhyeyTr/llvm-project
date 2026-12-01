@@ -23,3 +23,30 @@ define <vscale x 4 x i32> @asrlsr(<vscale x 4 x i64> %va) {
   %y = trunc <vscale x 4 x i64> %x to <vscale x 4 x i32>
   ret <vscale x 4 x i32> %y
 }
+
+; The high bits of a zero-extended value are known zero (LO and HI unpack).
+define <vscale x 16 x i16> @zext_unpack_knownzero(<vscale x 16 x i8> %x) {
+; CHECK-LABEL: zext_unpack_knownzero:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    movi v0.2d, #0000000000000000
+; CHECK-NEXT:    movi v1.2d, #0000000000000000
+; CHECK-NEXT:    ret
+  %e = zext <vscale x 16 x i8> %x to <vscale x 16 x i16>
+  %a = and <vscale x 16 x i16> %e, splat (i16 u0xff00)
+  ret <vscale x 16 x i16> %a
+}
+
+; Sign-extended i8 values have at least 9 sign bits, so a sign-extend in-reg
+; from i8 is redundant (LO and HI unpack).
+define <vscale x 16 x i16> @sext_unpack_numsignbits(<vscale x 16 x i8> %x) {
+; CHECK-LABEL: sext_unpack_numsignbits:
+; CHECK:       // %bb.0:
+; CHECK-NEXT:    sunpklo z2.h, z0.b
+; CHECK-NEXT:    sunpkhi z1.h, z0.b
+; CHECK-NEXT:    mov z0.d, z2.d
+; CHECK-NEXT:    ret
+  %e = sext <vscale x 16 x i8> %x to <vscale x 16 x i16>
+  %s = shl <vscale x 16 x i16> %e, splat (i16 8)
+  %r = ashr <vscale x 16 x i16> %s, splat (i16 8)
+  ret <vscale x 16 x i16> %r
+}
