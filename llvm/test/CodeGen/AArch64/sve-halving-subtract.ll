@@ -5,31 +5,16 @@
 define <vscale x 16 x i8> @shsub_nxv16i8(<vscale x 16 x i8> %a, <vscale x 16 x i8> %b) {
 ; SVE-LABEL: shsub_nxv16i8:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    sunpklo z2.h, z0.b
-; SVE-NEXT:    sunpkhi z0.h, z0.b
-; SVE-NEXT:    sunpklo z3.h, z1.b
-; SVE-NEXT:    sunpkhi z1.h, z1.b
-; SVE-NEXT:    eor z5.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    eor z4.d, z0.d, z1.d
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
 ; SVE-NEXT:    bic z0.d, z1.d, z0.d
-; SVE-NEXT:    asr z3.h, z5.h, #1
-; SVE-NEXT:    asr z1.h, z4.h, #1
-; SVE-NEXT:    sub z0.h, z1.h, z0.h
-; SVE-NEXT:    sub z1.h, z3.h, z2.h
-; SVE-NEXT:    uzp1 z0.b, z1.b, z0.b
+; SVE-NEXT:    asr z1.b, z2.b, #1
+; SVE-NEXT:    sub z0.b, z1.b, z0.b
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: shsub_nxv16i8:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    sunpklo z2.h, z0.b
-; SVE2-NEXT:    sunpkhi z0.h, z0.b
-; SVE2-NEXT:    sunpklo z3.h, z1.b
-; SVE2-NEXT:    sunpkhi z1.h, z1.b
-; SVE2-NEXT:    ptrue p0.h
-; SVE2-NEXT:    shsub z2.h, p0/m, z2.h, z3.h
-; SVE2-NEXT:    shsub z0.h, p0/m, z0.h, z1.h
-; SVE2-NEXT:    uzp1 z0.b, z2.b, z0.b
+; SVE2-NEXT:    ptrue p0.b
+; SVE2-NEXT:    shsub z0.b, p0/m, z0.b, z1.b
 ; SVE2-NEXT:    ret
 entry:
   %ea = sext <vscale x 16 x i8> %a to <vscale x 16 x i16>
@@ -43,31 +28,16 @@ entry:
 define <vscale x 16 x i8> @shsub_lsr_nxv16i8(<vscale x 16 x i8> %a, <vscale x 16 x i8> %b) {
 ; SVE-LABEL: shsub_lsr_nxv16i8:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    sunpklo z2.h, z0.b
-; SVE-NEXT:    sunpkhi z0.h, z0.b
-; SVE-NEXT:    sunpklo z3.h, z1.b
-; SVE-NEXT:    sunpkhi z1.h, z1.b
-; SVE-NEXT:    eor z5.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    eor z4.d, z0.d, z1.d
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
 ; SVE-NEXT:    bic z0.d, z1.d, z0.d
-; SVE-NEXT:    asr z3.h, z5.h, #1
-; SVE-NEXT:    asr z1.h, z4.h, #1
-; SVE-NEXT:    sub z0.h, z1.h, z0.h
-; SVE-NEXT:    sub z1.h, z3.h, z2.h
-; SVE-NEXT:    uzp1 z0.b, z1.b, z0.b
+; SVE-NEXT:    asr z1.b, z2.b, #1
+; SVE-NEXT:    sub z0.b, z1.b, z0.b
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: shsub_lsr_nxv16i8:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    sunpklo z2.h, z0.b
-; SVE2-NEXT:    sunpkhi z0.h, z0.b
-; SVE2-NEXT:    sunpklo z3.h, z1.b
-; SVE2-NEXT:    sunpkhi z1.h, z1.b
-; SVE2-NEXT:    ptrue p0.h
-; SVE2-NEXT:    shsub z2.h, p0/m, z2.h, z3.h
-; SVE2-NEXT:    shsub z0.h, p0/m, z0.h, z1.h
-; SVE2-NEXT:    uzp1 z0.b, z2.b, z0.b
+; SVE2-NEXT:    ptrue p0.b
+; SVE2-NEXT:    shsub z0.b, p0/m, z0.b, z1.b
 ; SVE2-NEXT:    ret
 entry:
   %ea = sext <vscale x 16 x i8> %a to <vscale x 16 x i16>
@@ -81,29 +51,16 @@ entry:
 define <vscale x 16 x i8> @uhsub_nxv16i8(<vscale x 16 x i8> %a, <vscale x 16 x i8> %b) {
 ; SVE-LABEL: uhsub_nxv16i8:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    uunpkhi z2.h, z0.b
-; SVE-NEXT:    uunpkhi z3.h, z1.b
-; SVE-NEXT:    uunpklo z0.h, z0.b
-; SVE-NEXT:    uunpklo z1.h, z1.b
-; SVE-NEXT:    eor z4.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    sub z0.h, z0.h, z1.h
-; SVE-NEXT:    lsr z3.h, z4.h, #1
-; SVE-NEXT:    asr z0.h, z0.h, #1
-; SVE-NEXT:    sub z1.h, z3.h, z2.h
-; SVE-NEXT:    uzp1 z0.b, z0.b, z1.b
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
+; SVE-NEXT:    bic z0.d, z1.d, z0.d
+; SVE-NEXT:    lsr z1.b, z2.b, #1
+; SVE-NEXT:    sub z0.b, z1.b, z0.b
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: uhsub_nxv16i8:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    uunpklo z2.h, z0.b
-; SVE2-NEXT:    uunpkhi z0.h, z0.b
-; SVE2-NEXT:    uunpklo z3.h, z1.b
-; SVE2-NEXT:    uunpkhi z1.h, z1.b
-; SVE2-NEXT:    ptrue p0.h
-; SVE2-NEXT:    uhsub z2.h, p0/m, z2.h, z3.h
-; SVE2-NEXT:    uhsub z0.h, p0/m, z0.h, z1.h
-; SVE2-NEXT:    uzp1 z0.b, z2.b, z0.b
+; SVE2-NEXT:    ptrue p0.b
+; SVE2-NEXT:    uhsub z0.b, p0/m, z0.b, z1.b
 ; SVE2-NEXT:    ret
 entry:
   %ea = zext <vscale x 16 x i8> %a to <vscale x 16 x i16>
@@ -117,31 +74,16 @@ entry:
 define <vscale x 8 x i16> @shsub_nxv8i16(<vscale x 8 x i16> %a, <vscale x 8 x i16> %b) {
 ; SVE-LABEL: shsub_nxv8i16:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    sunpklo z2.s, z0.h
-; SVE-NEXT:    sunpkhi z0.s, z0.h
-; SVE-NEXT:    sunpklo z3.s, z1.h
-; SVE-NEXT:    sunpkhi z1.s, z1.h
-; SVE-NEXT:    eor z5.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    eor z4.d, z0.d, z1.d
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
 ; SVE-NEXT:    bic z0.d, z1.d, z0.d
-; SVE-NEXT:    asr z3.s, z5.s, #1
-; SVE-NEXT:    asr z1.s, z4.s, #1
-; SVE-NEXT:    sub z0.s, z1.s, z0.s
-; SVE-NEXT:    sub z1.s, z3.s, z2.s
-; SVE-NEXT:    uzp1 z0.h, z1.h, z0.h
+; SVE-NEXT:    asr z1.h, z2.h, #1
+; SVE-NEXT:    sub z0.h, z1.h, z0.h
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: shsub_nxv8i16:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    sunpklo z2.s, z0.h
-; SVE2-NEXT:    sunpkhi z0.s, z0.h
-; SVE2-NEXT:    sunpklo z3.s, z1.h
-; SVE2-NEXT:    sunpkhi z1.s, z1.h
-; SVE2-NEXT:    ptrue p0.s
-; SVE2-NEXT:    shsub z2.s, p0/m, z2.s, z3.s
-; SVE2-NEXT:    shsub z0.s, p0/m, z0.s, z1.s
-; SVE2-NEXT:    uzp1 z0.h, z2.h, z0.h
+; SVE2-NEXT:    ptrue p0.h
+; SVE2-NEXT:    shsub z0.h, p0/m, z0.h, z1.h
 ; SVE2-NEXT:    ret
 entry:
   %ea = sext <vscale x 8 x i16> %a to <vscale x 8 x i32>
@@ -155,31 +97,16 @@ entry:
 define <vscale x 8 x i16> @shsub_lsr_nxv8i16(<vscale x 8 x i16> %a, <vscale x 8 x i16> %b) {
 ; SVE-LABEL: shsub_lsr_nxv8i16:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    sunpklo z2.s, z0.h
-; SVE-NEXT:    sunpkhi z0.s, z0.h
-; SVE-NEXT:    sunpklo z3.s, z1.h
-; SVE-NEXT:    sunpkhi z1.s, z1.h
-; SVE-NEXT:    eor z5.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    eor z4.d, z0.d, z1.d
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
 ; SVE-NEXT:    bic z0.d, z1.d, z0.d
-; SVE-NEXT:    asr z3.s, z5.s, #1
-; SVE-NEXT:    asr z1.s, z4.s, #1
-; SVE-NEXT:    sub z0.s, z1.s, z0.s
-; SVE-NEXT:    sub z1.s, z3.s, z2.s
-; SVE-NEXT:    uzp1 z0.h, z1.h, z0.h
+; SVE-NEXT:    asr z1.h, z2.h, #1
+; SVE-NEXT:    sub z0.h, z1.h, z0.h
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: shsub_lsr_nxv8i16:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    sunpklo z2.s, z0.h
-; SVE2-NEXT:    sunpkhi z0.s, z0.h
-; SVE2-NEXT:    sunpklo z3.s, z1.h
-; SVE2-NEXT:    sunpkhi z1.s, z1.h
-; SVE2-NEXT:    ptrue p0.s
-; SVE2-NEXT:    shsub z2.s, p0/m, z2.s, z3.s
-; SVE2-NEXT:    shsub z0.s, p0/m, z0.s, z1.s
-; SVE2-NEXT:    uzp1 z0.h, z2.h, z0.h
+; SVE2-NEXT:    ptrue p0.h
+; SVE2-NEXT:    shsub z0.h, p0/m, z0.h, z1.h
 ; SVE2-NEXT:    ret
 entry:
   %ea = sext <vscale x 8 x i16> %a to <vscale x 8 x i32>
@@ -193,29 +120,16 @@ entry:
 define <vscale x 8 x i16> @uhsub_nxv8i16(<vscale x 8 x i16> %a, <vscale x 8 x i16> %b) {
 ; SVE-LABEL: uhsub_nxv8i16:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    uunpkhi z2.s, z0.h
-; SVE-NEXT:    uunpkhi z3.s, z1.h
-; SVE-NEXT:    uunpklo z0.s, z0.h
-; SVE-NEXT:    uunpklo z1.s, z1.h
-; SVE-NEXT:    eor z4.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    sub z0.s, z0.s, z1.s
-; SVE-NEXT:    lsr z3.s, z4.s, #1
-; SVE-NEXT:    asr z0.s, z0.s, #1
-; SVE-NEXT:    sub z1.s, z3.s, z2.s
-; SVE-NEXT:    uzp1 z0.h, z0.h, z1.h
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
+; SVE-NEXT:    bic z0.d, z1.d, z0.d
+; SVE-NEXT:    lsr z1.h, z2.h, #1
+; SVE-NEXT:    sub z0.h, z1.h, z0.h
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: uhsub_nxv8i16:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    uunpklo z2.s, z0.h
-; SVE2-NEXT:    uunpkhi z0.s, z0.h
-; SVE2-NEXT:    uunpklo z3.s, z1.h
-; SVE2-NEXT:    uunpkhi z1.s, z1.h
-; SVE2-NEXT:    ptrue p0.s
-; SVE2-NEXT:    uhsub z2.s, p0/m, z2.s, z3.s
-; SVE2-NEXT:    uhsub z0.s, p0/m, z0.s, z1.s
-; SVE2-NEXT:    uzp1 z0.h, z2.h, z0.h
+; SVE2-NEXT:    ptrue p0.h
+; SVE2-NEXT:    uhsub z0.h, p0/m, z0.h, z1.h
 ; SVE2-NEXT:    ret
 entry:
   %ea = zext <vscale x 8 x i16> %a to <vscale x 8 x i32>
@@ -229,31 +143,16 @@ entry:
 define <vscale x 4 x i32> @shsub_nxv4i32(<vscale x 4 x i32> %a, <vscale x 4 x i32> %b) {
 ; SVE-LABEL: shsub_nxv4i32:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    sunpklo z2.d, z0.s
-; SVE-NEXT:    sunpkhi z0.d, z0.s
-; SVE-NEXT:    sunpklo z3.d, z1.s
-; SVE-NEXT:    sunpkhi z1.d, z1.s
-; SVE-NEXT:    eor z5.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    eor z4.d, z0.d, z1.d
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
 ; SVE-NEXT:    bic z0.d, z1.d, z0.d
-; SVE-NEXT:    asr z3.d, z5.d, #1
-; SVE-NEXT:    asr z1.d, z4.d, #1
-; SVE-NEXT:    sub z0.d, z1.d, z0.d
-; SVE-NEXT:    sub z1.d, z3.d, z2.d
-; SVE-NEXT:    uzp1 z0.s, z1.s, z0.s
+; SVE-NEXT:    asr z1.s, z2.s, #1
+; SVE-NEXT:    sub z0.s, z1.s, z0.s
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: shsub_nxv4i32:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    sunpklo z2.d, z0.s
-; SVE2-NEXT:    sunpkhi z0.d, z0.s
-; SVE2-NEXT:    sunpklo z3.d, z1.s
-; SVE2-NEXT:    sunpkhi z1.d, z1.s
-; SVE2-NEXT:    ptrue p0.d
-; SVE2-NEXT:    shsub z2.d, p0/m, z2.d, z3.d
-; SVE2-NEXT:    shsub z0.d, p0/m, z0.d, z1.d
-; SVE2-NEXT:    uzp1 z0.s, z2.s, z0.s
+; SVE2-NEXT:    ptrue p0.s
+; SVE2-NEXT:    shsub z0.s, p0/m, z0.s, z1.s
 ; SVE2-NEXT:    ret
 entry:
   %ea = sext <vscale x 4 x i32> %a to <vscale x 4 x i64>
@@ -267,31 +166,16 @@ entry:
 define <vscale x 4 x i32> @shsub_lsr_nxv4i32(<vscale x 4 x i32> %a, <vscale x 4 x i32> %b) {
 ; SVE-LABEL: shsub_lsr_nxv4i32:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    sunpklo z2.d, z0.s
-; SVE-NEXT:    sunpkhi z0.d, z0.s
-; SVE-NEXT:    sunpklo z3.d, z1.s
-; SVE-NEXT:    sunpkhi z1.d, z1.s
-; SVE-NEXT:    eor z5.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    eor z4.d, z0.d, z1.d
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
 ; SVE-NEXT:    bic z0.d, z1.d, z0.d
-; SVE-NEXT:    asr z3.d, z5.d, #1
-; SVE-NEXT:    asr z1.d, z4.d, #1
-; SVE-NEXT:    sub z0.d, z1.d, z0.d
-; SVE-NEXT:    sub z1.d, z3.d, z2.d
-; SVE-NEXT:    uzp1 z0.s, z1.s, z0.s
+; SVE-NEXT:    asr z1.s, z2.s, #1
+; SVE-NEXT:    sub z0.s, z1.s, z0.s
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: shsub_lsr_nxv4i32:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    sunpklo z2.d, z0.s
-; SVE2-NEXT:    sunpkhi z0.d, z0.s
-; SVE2-NEXT:    sunpklo z3.d, z1.s
-; SVE2-NEXT:    sunpkhi z1.d, z1.s
-; SVE2-NEXT:    ptrue p0.d
-; SVE2-NEXT:    shsub z2.d, p0/m, z2.d, z3.d
-; SVE2-NEXT:    shsub z0.d, p0/m, z0.d, z1.d
-; SVE2-NEXT:    uzp1 z0.s, z2.s, z0.s
+; SVE2-NEXT:    ptrue p0.s
+; SVE2-NEXT:    shsub z0.s, p0/m, z0.s, z1.s
 ; SVE2-NEXT:    ret
 entry:
   %ea = sext <vscale x 4 x i32> %a to <vscale x 4 x i64>
@@ -305,29 +189,16 @@ entry:
 define <vscale x 4 x i32> @uhsub_nxv4i32(<vscale x 4 x i32> %a, <vscale x 4 x i32> %b) {
 ; SVE-LABEL: uhsub_nxv4i32:
 ; SVE:       // %bb.0: // %entry
-; SVE-NEXT:    uunpkhi z2.d, z0.s
-; SVE-NEXT:    uunpkhi z3.d, z1.s
-; SVE-NEXT:    uunpklo z0.d, z0.s
-; SVE-NEXT:    uunpklo z1.d, z1.s
-; SVE-NEXT:    eor z4.d, z2.d, z3.d
-; SVE-NEXT:    bic z2.d, z3.d, z2.d
-; SVE-NEXT:    sub z0.d, z0.d, z1.d
-; SVE-NEXT:    lsr z3.d, z4.d, #1
-; SVE-NEXT:    asr z0.d, z0.d, #1
-; SVE-NEXT:    sub z1.d, z3.d, z2.d
-; SVE-NEXT:    uzp1 z0.s, z0.s, z1.s
+; SVE-NEXT:    eor z2.d, z0.d, z1.d
+; SVE-NEXT:    bic z0.d, z1.d, z0.d
+; SVE-NEXT:    lsr z1.s, z2.s, #1
+; SVE-NEXT:    sub z0.s, z1.s, z0.s
 ; SVE-NEXT:    ret
 ;
 ; SVE2-LABEL: uhsub_nxv4i32:
 ; SVE2:       // %bb.0: // %entry
-; SVE2-NEXT:    uunpklo z2.d, z0.s
-; SVE2-NEXT:    uunpkhi z0.d, z0.s
-; SVE2-NEXT:    uunpklo z3.d, z1.s
-; SVE2-NEXT:    uunpkhi z1.d, z1.s
-; SVE2-NEXT:    ptrue p0.d
-; SVE2-NEXT:    uhsub z2.d, p0/m, z2.d, z3.d
-; SVE2-NEXT:    uhsub z0.d, p0/m, z0.d, z1.d
-; SVE2-NEXT:    uzp1 z0.s, z2.s, z0.s
+; SVE2-NEXT:    ptrue p0.s
+; SVE2-NEXT:    uhsub z0.s, p0/m, z0.s, z1.s
 ; SVE2-NEXT:    ret
 entry:
   %ea = zext <vscale x 4 x i32> %a to <vscale x 4 x i64>
