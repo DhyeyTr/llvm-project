@@ -1383,10 +1383,6 @@ static SDValue combineShiftToAVGSUB(SDValue Op,
   else if (!IsLegalAfterTypeLegalization(VT))
     return SDValue();
 
-  
-  // If passed both type and operation legalisation, and operation not legal on the target then don't combine
-  // If operation not legal after type legalisation, and the operation is not legal on the target, and we haven't passed operation legalisation, then maybe consider the original type
-  // if not passed either, then could combine
   // Don't create an AVGSUBFLOOR node with a scalar constant unless it's legal
   // as this is likely to stop other folds (reassociation, value tracking etc.)
   if (!TLI.isOperationLegal(AVGOpc, NVT) &&
