@@ -1368,7 +1368,7 @@ static SDValue combineShiftToAVGSUB(SDValue Op,
     EVT LegalVT = TLI.getLegalTypeToTransformTo(Ctx, VT);
     return LegalVT.getScalarSizeInBits() == VT.getScalarSizeInBits() &&
            TLI.isOperationLegal(AVGOpc, LegalVT);
-  }; 
+  };
 
   // Use the narrow type if the node is legal or custom there. Otherwise fall
   // back to the original type, which is still correct since the subtract can't
