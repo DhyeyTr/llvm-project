@@ -1286,7 +1286,7 @@ static SDValue combineShiftToAVG(SDValue Op,
   if (TLO.LegalTypes() && !TLI.isOperationLegal(AVGOpc, NVT)) {
     // If we could not transform, and (both) adds are nuw/nsw, we can use the
     // larger type size to do the transform.
-    if (TLO.LegalOperations() && !TLI.isOperationLegal(AVGOpc, VT)) //correctness
+    if (TLO.LegalOperations() && !TLI.isOperationLegal(AVGOpc, VT))
       return SDValue();
     if (DAG.willNotOverflowAdd(IsSigned, Add.getOperand(0),
                                Add.getOperand(1)) &&
@@ -1368,7 +1368,7 @@ static SDValue combineShiftToAVGSUB(SDValue Op,
     EVT LegalVT = TLI.getLegalTypeToTransformTo(Ctx, VT);
     return LegalVT.getScalarSizeInBits() == VT.getScalarSizeInBits() &&
            TLI.isOperationLegal(AVGOpc, LegalVT);
-  }; //Only allow custom before type legalisation, then legal after, test different types of expansion, promotion, widening 
+  }; 
 
   // Use the narrow type if the node is legal or custom there. Otherwise fall
   // back to the original type, which is still correct since the subtract can't
@@ -1378,11 +1378,6 @@ static SDValue combineShiftToAVGSUB(SDValue Op,
   EVT VT = Op.getValueType();
   std::optional<EVT> NarrowVT = getNarrowAVGType(VT, KnownBits, Ctx);
   EVT NVT = VT;
-  // Don't create the node if we have passed type legalisation and passed operation legalisation
-  // But the operation is still not legal on the target
-  // If we have passed type legalisation and not passed operation legalisation, then could combine
-  // If we have passed type legalisation and the operation is legal on the target, then could combine
-  // And if we have not passed type legalisation
   if (NarrowVT && (IsLegalAfterTypeLegalization(*NarrowVT) || !TLO.LegalOperations()))
     NVT = *NarrowVT;
   else if (!IsLegalAfterTypeLegalization(VT))
