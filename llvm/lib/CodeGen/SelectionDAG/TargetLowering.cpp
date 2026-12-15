@@ -1377,11 +1377,14 @@ static SDValue combineShiftToAVGSUB(SDValue Op,
   // FIXME: Enable for illegal types/operations like combineShiftToAVG.
   EVT VT = Op.getValueType();
   std::optional<EVT> NarrowVT = getNarrowAVGType(VT, KnownBits, Ctx);
-  EVT NVT = VT;
-  if (NarrowVT && (IsLegalAfterTypeLegalization(*NarrowVT) || !TLO.LegalOperations()))
-    NVT = *NarrowVT;
-  else if (!IsLegalAfterTypeLegalization(VT))
+  if (!NarrowVT)
     return SDValue();
+  EVT NVT = *NarrowVT;
+  if (TLO.LegalTypes() && !TLI.isOperationLegal(AVGOpc, NVT)) {
+    if (TLO.LegalOperations() && !TLI.isOperationLegal(AVGOpc, VT))
+      return SDValue();
+    NVT = VT;
+  }
 
   // Don't create an AVGSUBFLOOR node with a scalar constant unless it's legal
   // as this is likely to stop other folds (reassociation, value tracking etc.)
